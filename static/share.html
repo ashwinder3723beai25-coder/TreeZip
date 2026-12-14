@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Shared result | Treezip</title>
+<style>
+  :root { --bg:#F3F4FF; --surface:#FFFFFF; --sunken:rgba(108,99,255,.08); --ink:#1B1F3B; --muted:#666C8C; --line:rgba(80,80,160,.18);
+    --cobalt:#5B52F0; --mint:#0E9F83; --warn:#A8620A; --danger:#C93B3B; --b0-bg:#E6E4FF; --b0:#4B43D6; --b1-bg:#FFF0CC; --b1:#A25E00;
+    --mono: ui-monospace, "JetBrains Mono", Consolas, Menlo, monospace; --shadow:0 1px 2px rgba(40,40,110,.05), 0 14px 36px -14px rgba(76,69,200,.25); }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0C0E1D; --surface:#161A35; --sunken:rgba(255,255,255,.06); --ink:#ECEEFF; --muted:#9AA0C3; --line:rgba(255,255,255,.12);
+    --cobalt:#8F88FF; --mint:#3DDBB8; --warn:#FFC857; --danger:#FF8A8A; --b0-bg:#2A2766; --b0:#B9B4FF; --b1-bg:#4A3A12; --b1:#FFD27A; --shadow:0 18px 40px -16px rgba(0,0,0,.6); } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { max-width:960px; margin:0 auto; padding:18px 16px 0; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .logo { font-weight:700; font-size:18px; display:flex; align-items:center; gap:10px; }
+  .logo svg { width:28px; height:28px; }
+  a.btn { background:var(--cobalt); color:#fff; text-decoration:none; padding:9px 18px; border-radius:12px; font-weight:600; }
+  main { max-width:960px; margin:0 auto; padding:22px 16px 70px; }
+  h1 { font-size:clamp(26px,4vw,36px); letter-spacing:-0.02em; margin:0 0 6px; }
+  h2 { font-size:19px; margin:34px 0 12px; }
+  .muted { color:var(--muted); } .good { color:var(--mint); } .bad { color:var(--warn); }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px; margin-top:18px; }
+  .stat { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px 18px; box-shadow:var(--shadow); }
+  .stat span { display:block; font-size:13px; color:var(--muted); }
+  .stat b { font-size:24px; letter-spacing:-0.01em; }
+  .text { white-space:pre-wrap; word-break:break-word; background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:16px 20px; font:14px/1.65 var(--mono); max-height:360px; overflow:auto; box-shadow:var(--shadow); }
+  .tscroll { max-height:420px; overflow:auto; background:var(--surface); border:1px solid var(--line); border-radius:18px; box-shadow:var(--shadow); }
+  table { width:100%; border-collapse:collapse; font-size:14px; }
+  th, td { padding:9px 14px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+  th { position:sticky; top:0; background:var(--surface); color:var(--muted); font-size:13px; }
+  td.num, th.num { text-align:right; }
+  tbody tr:last-child td { border-bottom:0; }
+  .sym { font-weight:700; } .sym small { color:var(--muted); font-weight:400; font-family:var(--mono); margin-left:5px; }
+  .bits { font-family:var(--mono); font-size:13px; line-height:1.95; word-break:break-all; }
+  .bits i { font-style:normal; display:inline-block; width:1.3em; text-align:center; border-radius:5px; margin:0 1px; }
+  .bits i.b0 { background:var(--b0-bg); color:var(--b0); } .bits i.b1 { background:var(--b1-bg); color:var(--b1); }
+  .bitbox { background:var(--surface); border:1px solid var(--line); border-radius:18px; padding:14px 18px; max-height:220px; overflow:auto; box-shadow:var(--shadow); }
+  .err { background:var(--surface); border:1px solid var(--danger); color:var(--danger); border-radius:18px; padding:20px 24px; margin-top:20px; }
+  footer { margin-top:40px; font-size:13px; color:var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" aria-hidden="true"><line x1="16" y1="8" x2="8" y2="22" stroke="#9AA0C3" stroke-width="2"/><line x1="16" y1="8" x2="24" y2="22" stroke="#9AA0C3" stroke-width="2"/><circle cx="16" cy="8" r="5" fill="#6C63FF"/><circle cx="8" cy="23" r="4.5" fill="#17C3A2"/><circle cx="24" cy="23" r="4.5" fill="#FFB020"/></svg>
+    Treezip
+  </div>
+  <a class="btn" href="/">Open Treezip</a>
+</header>
+<main>
+  <h1>Shared Huffman result</h1>
+  <p class="muted" id="sub">Loading...</p>
+  <div id="err" class="err" style="display:none" role="alert"></div>
+  <div id="body" style="display:none">
+    <div class="stats" id="stats"></div>
+    <h2>Original text</h2>
+    <div class="text" id="text"></div>
+    <h2>Code table</h2>
+    <div class="tscroll"><table>
+      <thead><tr><th>Symbol</th><th class="num">Count</th><th>Code</th><th class="num">Length</th><th class="num">Total bits</th></tr></thead>
+      <tbody id="codes"></tbody>
+    </table></div>
+    <h2>Encoded bit stream</h2>
+    <p class="muted" id="bitsNote" style="margin-top:-6px"></p>
+    <div class="bitbox"><div class="bits" id="bits"></div></div>
+    <footer>This is a read-only copy shared from Treezip. Anyone with this link can see it, and the owner can turn the link off at any time.</footer>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n).toLocaleString();
+const symName = (b, l) => b === 32 ? "space" : b === 10 ? "newline" : b === 9 ? "tab" : b === 13 ? "return" : l;
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+function bitsInto(box, s) { for (let i = 0; i < s.length; i++) { box.appendChild(el("i", "b" + s[i], s[i])); if ((i + 1) % 8 === 0) box.appendChild(document.createTextNode(" ")); } }
+
+(async () => {
+  const token = location.pathname.split("/").filter(Boolean).pop() || "";
+  let r;
+  try {
+    const res = await fetch("/api/share/" + encodeURIComponent(token));
+    r = await res.json();
+    if (!res.ok) throw new Error(r.error || "This link could not be opened.");
+  } catch (e) {
+    $("sub").textContent = "";
+    $("err").style.display = "block";
+    $("err").textContent = e.message;
+    return;
+  }
+  $("sub").textContent = "Compressed " + r.created.replace("T", " ").replace("Z", " UTC");
+  const stat = (label, value, cls) => { const d = el("div", "stat"); d.appendChild(el("span", "", label)); d.appendChild(el("b", cls || "", value)); return d; };
+  $("stats").append(
+    stat("Original size", fmt(r.original_bytes) + " B"),
+    stat("Compressed size", fmt(r.compressed_bytes) + " B"),
+    stat("Space saved", r.saved_percent + "%", r.saved_percent >= 0 ? "good" : "bad"),
+    stat("Unique symbols", String(r.unique_symbols)));
+  $("text").textContent = r.text;
+  r.codes.forEach(c => {
+    const tr = el("tr");
+    const s = el("td", "sym", symName(c.byte, c.label)); s.appendChild(el("small", "", String(c.byte)));
+    const code = el("td", "bits"); bitsInto(code, c.code);
+    tr.append(s, el("td", "num", fmt(c.freq)), code, el("td", "num", String(c.code.length)), el("td", "num", fmt(c.bits_total)));
+    $("codes").appendChild(tr);
+  });
+  bitsInto($("bits"), r.bits_preview);
+  $("bitsNote").textContent = fmt(r.bit_count) + " bits in total" + (r.bits_truncated ? ", the first 512 are shown." : ".");
+  $("body").style.display = "block";
+})();
+</script>
+</body>
+</html>
